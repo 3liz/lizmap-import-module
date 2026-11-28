@@ -320,15 +320,14 @@
 
                         // Add data in the result table
                         $('#import_results_data').html(response.data['records']['nb']);
-                        // Display message
-                        let msg = importLocales['form.error.data.import.failure'];
-                        if (response.data['records']['nb'] > 0) {
-                            msg = response.message;
-                        }
-                        lizMap.addMessage(msg, status_import, true);
+                        // Display message: success, or warning if no line has been imported
+                        // (for example lines already in the table, ignored by the database)
+                        const imported = response.data['records']['nb'] > 0;
+                        const msg = imported ? response.message : importLocales['form.error.data.import.failure'];
+                        lizMap.addMessage(msg, imported ? status_import : 'warning', true);
                         $('#import_message_resultat')
-                            .html("✅ " + msg)
-                            .css('color', 'green')
+                            .html((imported ? "✅ " : "⚠️ ") + msg)
+                            .css('color', imported ? 'green' : 'darkorange')
                             ;
 
                         // Redraw the layer to display the imported data

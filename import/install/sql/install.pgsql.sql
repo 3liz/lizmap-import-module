@@ -521,13 +521,11 @@ BEGIN
         _target_fields = array_append(_target_fields, _unique_id_field);
     END IF;
 
-    -- List of fields for SQL
+    -- List of fields for SQL, in the order of the target_fields parameter
     _fields_sql_list = '';
     SELECT INTO _fields_sql_list
-        Coalesce(string_agg(concat('t."', field, '"'), ', '), '')
-    FROM (
-        SELECT unnest(_target_fields) AS field
-    ) AS fields
+        Coalesce(string_agg(concat('t."', f.field, '"'), ', ' ORDER BY f.position), '')
+    FROM unnest(_target_fields) WITH ORDINALITY AS f(field, position)
     ;
 
     -- geometry
@@ -594,17 +592,18 @@ BEGIN
         );
     END IF;
 
-    -- Values from the temporary table
+    -- Values from the temporary table, cast to the type of the target columns
+    -- They must be in the same order as the list of fields above:
+    -- without ORDER BY, the join with information_schema can change the order
+    -- and put the values in the wrong columns
     _fields_sql_list = '';
     SELECT INTO _fields_sql_list
-        Coalesce(string_agg(concat('s."', column_name, '"::', data_type::text), ', '), '')
-    FROM information_schema.columns
-    JOIN (
-        SELECT unnest(_target_fields) as fields
-    ) AS field
-        ON column_name = fields
-    WHERE table_schema = _target_schema
-    AND table_name = _target_table
+        Coalesce(string_agg(concat('s."', c.column_name, '"::', c.data_type::text), ', ' ORDER BY f.position), '')
+    FROM unnest(_target_fields) WITH ORDINALITY AS f(field, position)
+    JOIN information_schema.columns AS c
+        ON c.column_name = f.field
+    WHERE c.table_schema = _target_schema
+    AND c.table_name = _target_table
     ;
     sql_text = sql_text || _fields_sql_list;
 
