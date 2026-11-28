@@ -595,15 +595,19 @@ class ImportManager
      * Validate the CSV imported data against the rules
      * listed in the table import_csv_rules.
      *
+     * The rules which cannot be checked (SQL error in their condition) are also returned,
+     * with the error in the property "error": they must prevent the import.
+     *
      * @param string $criteria_type Type de la conformité à tester: not_null, format, valide
      *
-     * @return array the list
+     * @return null|array null if the SQL request has failed, the rules not respected or not checkable otherwise
      */
     public function validateCsvData($criteria_type)
     {
         $sql = "SELECT *, array_to_string(ids, ', ') AS ids_text";
         $sql .= ' FROM lizmap_import_module.import_csv_check_validity($1, $2, $3, $4, $5, $6, $7)';
-        $sql .= ' WHERE nb_lines > 0';
+        // Keep the rules with lines not respecting them, and the rules which could not be checked
+        $sql .= ' WHERE nb_lines > 0 OR error IS NOT NULL';
         $sql .= ' ';
         $params = array(
             $this->temporaryTable.'_target',

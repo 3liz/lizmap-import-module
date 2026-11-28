@@ -172,6 +172,13 @@ The **SQL condition** must be entered in the `condition` column. For the `format
 you can use the function `lizmap_import_module.import_csv_is_given_type(text, text)` as shown
 in the examples below.
 
+The CSV values are stored as `text` before the import: cast them in the conditions
+which compare them to other types, as in the `height_valid` example below.
+The `format` rule of the field is checked separately, so the cast must not fail on wrong values.
+
+If the condition of a rule cannot be run (SQL error), the rule is displayed with the error
+in the conformity tab, and the import is refused until the rule is fixed.
+
 Example content:
 
 | id | target_table_schema | target_table_name | lizmap_repository | lizmap_project | criteria_type | code               | label                                         | description | condition                                                            | join_table |
@@ -181,7 +188,7 @@ Example content:
 | 3  | demo                | trees             | test              | import         | format        | height_format      | The field height must be a real number        |             | lizmap_import_module.import_csv_is_given_type(height, 'integer')     |            |
 | 4  | demo                | trees             | test              | import         | format        | longitude_format   | The field longitude must be a real number     |             | lizmap_import_module.import_csv_is_given_type(longitude, 'real')     |            |
 | 5  | demo                | trees             | test              | import         | format        | latitude_format    | The field latitude must be a real number      |             | lizmap_import_module.import_csv_is_given_type(latitude, 'real')      |            |
-| 6  | demo                | trees             | test              | import         | valid         | height_valid       | The height value must be between 1.0 and 30.0 |             | height BETWEEN 1.0 AND 30.0                                          |            |
+| 6  | demo                | trees             | test              | import         | valid         | height_valid       | The height value must be between 1.0 and 30.0 |             | CASE WHEN lizmap_import_module.import_csv_is_given_type(height, 'real') THEN height::real BETWEEN 1.0 AND 30.0 ELSE TRUE END |            |
 | 7  | demo                | trees             | test              | import         | valid         | genus_valid        | The genus must be Platanus or Cupressus       |             | "genus IN ('Cupressus', 'Platanus')"                                 |            |
 
 Example of a rule to check for the WKT column format:

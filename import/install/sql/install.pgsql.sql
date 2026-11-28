@@ -260,7 +260,8 @@ RETURNS TABLE (
     description text,
     condition text,
     nb_lines integer,
-    ids text[]
+    ids text[],
+    error text
 ) AS
 $BODY$
 DECLARE var_id_criteria INTEGER;
@@ -283,7 +284,8 @@ BEGIN
         description text,
         condition text,
         nb_lines integer,
-        ids text[]
+        ids text[],
+        error text
     ) ON COMMIT DROP
     ;
 
@@ -309,7 +311,8 @@ BEGIN
                 %s AS label, %s AS description,
                 %s AS condition,
                 count(o."%s") AS nb_lines,
-                array_agg(o."%s") AS ids
+                array_agg(o."%s") AS ids,
+                NULL AS error
             FROM "%s"."%s" AS o
             ';
             sql_text := format(
@@ -351,6 +354,13 @@ BEGIN
             RAISE NOTICE '%', SQLERRM;
             -- Log SQL
             RAISE NOTICE '%' , sql_text;
+            -- The rule cannot be checked: return it with the SQL error,
+            -- so that the import is refused instead of considering the rule as respected
+            INSERT INTO temp_results
+            VALUES (
+                var_id_criteria, var_code, var_label, var_description, var_condition,
+                NULL, NULL, SQLERRM
+            );
         END;
 
     END LOOP;
@@ -364,7 +374,10 @@ COST 100
 ;
 
 COMMENT ON FUNCTION lizmap_import_module.import_csv_check_validity(text, text, text, text, text, text, text)
-IS 'Check the validity of the source data against the rules from the table import_csv_field_rules'
+IS 'Check the validity of the source data against the rules from the table import_csv_field_rules.
+
+It returns one line per rule not respected, with the number and the ids of the lines concerned.
+A rule which cannot be checked (SQL error in its condition) is returned with the SQL error in the column "error".'
 ;
 
 
@@ -456,7 +469,8 @@ BEGIN
     EXCEPTION WHEN others THEN
         RAISE NOTICE '%', SQLERRM;
         RAISE NOTICE '%' , sql_text;
-        RETURN QUERY SELECT 0 AS duplicate_count, '' AS duplicate_ids;
+        -- Raise the error: returning 0 duplicate would allow the import of duplicated data
+        RAISE;
     END;
 
 END

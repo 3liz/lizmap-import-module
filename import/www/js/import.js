@@ -269,9 +269,19 @@
                         let error_line = lines[e];
                         let label = (error_line.description !== null && error_line.description != '') ? error_line.description : error_line.label;
                         html += '<tr title="' + label + '">';
-                        html += '<td>' + label + '</td>';
-                        html += '<td>' + error_line['nb_lines'] + '</td>';
-                        html += '<td>' + error_line['ids_text'] + '</td>';
+                        if (error_line['error']) {
+                            // The rule could not be checked: display the SQL error, escaped, below the label
+                            const errorText = document.createElement('div');
+                            errorText.style.color = 'darkorange';
+                            errorText.textContent = importLocales['tab.conformity.rule.error'] + ' ' + error_line['error'];
+                            html += '<td>' + label + errorText.outerHTML + '</td>';
+                            html += '<td>⚠️</td>';
+                            html += '<td>-</td>';
+                        } else {
+                            html += '<td>' + label + '</td>';
+                            html += '<td>' + error_line['nb_lines'] + '</td>';
+                            html += '<td>' + error_line['ids_text'] + '</td>';
+                        }
                         html += '</tr>';
                     }
 

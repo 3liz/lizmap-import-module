@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* Refuse the import when a conformity rule cannot be checked, with the SQL error displayed in the conformity tab
+* Refuse the import when the duplicates check fails, instead of considering there are no duplicates
+
 ## 1.5.1 - 2026-11-28
 
 * Fix the style of the import tabs applied to the other tabs and menu links of Lizmap
