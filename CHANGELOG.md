@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Fix the style of the import tabs applied to the other tabs and menu links of Lizmap
+
 ## 1.5.0 - 2026-11-25
 
 * Compatibility with Lizmap Web Client 3.10, 3.8 minimum
