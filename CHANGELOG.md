@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.6.0 - 2026-11-28
+
 * Refuse the import when a conformity rule cannot be checked, with the SQL error displayed in the conformity tab
 * Refuse the import when the duplicates check fails, instead of considering there are no duplicates
 
