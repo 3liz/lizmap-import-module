@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.5.1 - 2026-11-28
+
 * Fix the style of the import tabs applied to the other tabs and menu links of Lizmap
 * Fix values imported in the wrong columns when the target fields are not in the order of the table columns
 * Warning message, instead of a success, when no line has been imported
